@@ -11,7 +11,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://job-search-tracker-lime.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://job-search-tracker-app.netlify.app"),
   title: "HuntFlow — Job Search & Application Tracker",
   description:
     "Career management pipeline and recruitment CRM with visual Kanban boards, interview schedule reminders, salary analytics, and AI career strategy guidance.",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://job-search-tracker-lime.vercel.app",
+    url: "https://job-search-tracker-app.netlify.app",
     siteName: "HuntFlow Career Tracker",
     title: "HuntFlow — Job Search & Application Tracker",
     description: "Visual Kanban pipeline, interview preparation, salary insights & career CRM.",
