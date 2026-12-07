@@ -6,23 +6,35 @@ export interface UserSession {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role: "Candidate" | "Career Admin";
+  tier: string;
   avatarUrl: string;
 }
 
 interface AuthContextType {
   user: UserSession | null;
   isAuthenticated: boolean;
-  login: (email: string, name?: string) => void;
+  login: (email: string, name?: string, role?: "Candidate" | "Career Admin") => void;
   logout: () => void;
+  switchRole: () => void;
 }
 
-const DEFAULT_USER: UserSession = {
+const DEMO_CANDIDATE: UserSession = {
   id: "usr_lead_dev",
   name: "Alex Morgan",
   email: "alex.morgan@huntflow.dev",
-  role: "Senior Full-Stack Engineer",
+  role: "Candidate",
+  tier: "Active Job Seeker",
   avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+};
+
+const DEMO_ADMIN: UserSession = {
+  id: "usr_admin_002",
+  name: "Elena Vance",
+  email: "elena.admin@huntflow.dev",
+  role: "Career Admin",
+  tier: "Recruitment Admin",
+  avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
 };
 
 const AuthContext = createContext<AuthContextType>({
@@ -30,6 +42,7 @@ const AuthContext = createContext<AuthContextType>({
   isAuthenticated: false,
   login: () => {},
   logout: () => {},
+  switchRole: () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -41,20 +54,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         setUser(JSON.parse(saved));
       } catch {
-        setUser(DEFAULT_USER);
+        setUser(DEMO_CANDIDATE);
       }
     } else {
-      setUser(DEFAULT_USER); // Auto-authenticate demo session
+      setUser(DEMO_CANDIDATE); // Auto-authenticate demo session
     }
   }, []);
 
-  const login = (email: string, name?: string) => {
+  const login = (email: string, name?: string, role: "Candidate" | "Career Admin" = "Candidate") => {
     const newUser: UserSession = {
       id: `usr_${Date.now()}`,
       name: name || email.split("@")[0],
       email,
-      role: "Candidate Member",
-      avatarUrl: DEFAULT_USER.avatarUrl,
+      role,
+      tier: role === "Career Admin" ? "Recruitment Admin" : "Active Job Seeker",
+      avatarUrl: DEMO_CANDIDATE.avatarUrl,
     };
     setUser(newUser);
     localStorage.setItem("huntflow_auth_session", JSON.stringify(newUser));
@@ -65,8 +79,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("huntflow_auth_session");
   };
 
+  const switchRole = () => {
+    setUser((prev) => {
+      const next = prev?.role === "Career Admin" ? DEMO_CANDIDATE : DEMO_ADMIN;
+      localStorage.setItem("huntflow_auth_session", JSON.stringify(next));
+      return next;
+    });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, logout, switchRole }}>
       {children}
     </AuthContext.Provider>
   );
